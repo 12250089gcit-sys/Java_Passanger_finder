@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Post a Ride - Taxi Passenger Finder</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/styles.css">
+</head>
+<body data-page="post">
+<div class="app">
+<main>
+<div class="mm"><div><h2 class="h">Post a ride</h2><small class="mut">Share campus taxi</small></div><span class="pill"><i class="dot" style="color:var(--or)"></i>Demo pool</span></div>
+<div class="chips" id="corr">
+  <button type="button" class="chip on" data-c="0"><span data-i="swap"></span>Campus ⇄ Town</button>
+  <button type="button" class="chip" data-c="1"><span data-i="swap"></span>Town ⇄ Campus</button>
+</div>
+<div class="seg" id="mode">
+  <button type="button" class="on" data-type="looking">🙋 Need Ride</button>
+  <button type="button" data-type="taxi">🚕 Have Taxi</button>
+</div>
+<div class="card">
+  <div class="field" style="margin-bottom:8px"><span class="pin" data-i="pin"></span><input id="pickup" list="locs" autocomplete="off" placeholder="Pickup location" aria-label="Pickup location"><button type="button" class="tgt" id="pick" aria-label="Show all pickup places" data-i="target"></button></div>
+  <div class="field"><span class="pin f" data-i="flag"></span><input id="dest" list="locs" autocomplete="off" placeholder="Destination" aria-label="Destination"></div>
+  <datalist id="locs"></datalist>
+  <div class="row2">
+    <div class="field"><span data-i="cal"></span><input id="date" type="date" aria-label="Travel date"></div>
+    <div class="field"><span data-i="clock"></span><input id="time" type="time" aria-label="Departure time"></div>
+  </div>
+  <div class="field big"><span data-i="people"></span><b>Seats</b>
+    <div class="step"><button type="button" id="less" aria-label="Fewer seats">−</button><output id="seats">2</output><button type="button" id="more" aria-label="More seats">+</button></div>
+  </div>
+</div>
+<p class="hint" id="hint"></p>
+<p class="err hide" id="err" role="alert" style="margin:-6px 4px 10px"></p>
+<button class="btn" id="submit" type="button">Post request <span data-i="arrow"></span></button>
+</main>
+</div>
+<script src="js/demo-api.js"></script>
+<script src="js/common.js"></script>
+<script src="js/post.js"></script>
+</body>
+</html>

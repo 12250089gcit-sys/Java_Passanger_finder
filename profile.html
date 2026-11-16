@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Profile - Taxi Passenger Finder</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/styles.css">
+</head>
+<body data-page="profile">
+<div class="app">
+<main>
+<div class="ctr">
+  <div class="pf"><div class="photo" id="photo"></div><span class="ck" data-i="check"></span><button type="button" class="ed" id="edit" aria-label="Change photo" data-i="edit"></button><input type="file" id="file" accept="image/*" class="hide"></div>
+  <h2 class="h" style="font-size:28px" id="pname"></h2>
+  <p class="mut small" style="margin:2px 0 8px" id="psub"></p>
+  <span class="pill g h" style="font-size:12px"><span data-i="user"></span>Student profile</span>
+</div>
+<div class="sec">Travel preferences</div>
+<div class="list">
+  <div class="li"><span class="ic" data-i="bell"></span><span class="tx">Ride Alerts<small>Instant matching routes</small></span><button type="button" class="sw" id="alerts" role="switch" aria-checked="true" aria-label="Ride alerts"></button></div>
+  <button type="button" class="li" id="cop"><span class="ic" data-i="people"></span><span class="tx">Co-passenger Filter<small id="copsub"></small></span><span class="tag" id="coptag"></span><span data-i="chev" class="chev"></span></button>
+  <button type="button" class="li" id="pass"><span class="ic" data-i="key"></span><span class="tx">Password<small>Change Password</small></span><span data-i="chev" class="chev"></span></button>
+</div>
+<div class="sec">Account details</div>
+<div class="list">
+  <button type="button" class="li" id="verify"><span class="ic g" data-i="id"></span><span class="tx">Student details<small id="inst"></small></span><span class="tag">Demo</span><span data-i="chev" class="chev"></span></button>
+</div>
+<button type="button" class="out" id="logout"><span data-i="out"></span>Log Out</button>
+</main>
+</div>
+<script src="js/demo-api.js"></script>
+<script src="js/common.js"></script>
+<script src="js/profile.js"></script>
+</body>
+</html>

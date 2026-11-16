@@ -1,0 +1,12 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Taxi Passenger Finder</title>
+<script>
+var signedIn = localStorage.getItem('tpf-token') || sessionStorage.getItem('tpf-token');
+location.replace(signedIn ? 'rides.html' : 'login.html');
+</script>
+</head>
+<body><a href="login.html">Continue</a></body>
+</html>

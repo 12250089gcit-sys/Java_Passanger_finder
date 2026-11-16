@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Sign in - Taxi Passenger Finder</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/styles.css">
+</head>
+<body data-page="login">
+<div class="app">
+<main>
+<div class="ctr hero">
+  <div class="logobig"><div data-i="car"></div><b data-i="compass"></b></div>
+  <h2 class="h">Welcome back</h2>
+  <p class="small" style="color:#5a4f44">Campus Ride Share · 45-minute match window</p>
+</div>
+<form class="card" id="lf" novalidate style="margin-top:14px">
+  <label class="l" for="uid"><span>Student ID or Email</span><span class="edu"><span data-i="cap"></span> Student ID / .edu email</span></label>
+  <div class="field"><span data-i="id"></span><input id="uid" autocomplete="username" placeholder="student@university.edu"></div>
+  <label class="l" for="pw">Password or PIN</label>
+  <div class="field"><span data-i="lock"></span><input id="pw" type="password" autocomplete="current-password" placeholder="••••••••"><button type="button" class="eye" aria-label="Show password" data-i="eye"></button></div>
+  <div class="row">
+    <span style="display:flex;align-items:center;gap:8px"><button type="button" class="sw" id="remember" role="switch" aria-checked="false" aria-label="Remember me"></button><span class="small">Remember me</span></span>
+    <button type="button" class="link" id="forgot" style="text-decoration:none">Forgot?</button>
+  </div>
+  <p class="err hide" id="err" role="alert"></p>
+  <button class="btn" type="submit" style="margin-top:14px">Sign in <span data-i="arrow"></span></button>
+  <div class="or">OR CONNECT WITH</div>
+  <button type="button" class="sso" id="gmail"><i data-i="mail"></i><span>Gmail</span><span data-i="chev" class="chev"></span></button>
+</form>
+<p class="ctr small">New student? <a class="link" href="register.html">Create an account</a></p>
+<p class="ctr small mut" style="margin-top:14px">Demo only — do not enter a real password. Data stays in this browser.</p>
+</main>
+</div>
+<script src="js/demo-api.js"></script>
+<script src="js/common.js"></script>
+<script src="js/login.js"></script>
+</body>
+</html>

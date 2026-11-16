@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Find a Ride - Taxi Passenger Finder</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/styles.css">
+</head>
+<body data-page="rides">
+<div class="app">
+<main>
+<div class="card routecard">
+  <span class="tile" data-i="pin"></span>
+  <select id="from" aria-label="Pickup"></select>
+  <button type="button" class="swap" id="swap" aria-label="Swap pickup and destination" data-i="swap"></button>
+  <select id="to" aria-label="Destination"></select>
+  <label class="datepill"><span data-i="clock"></span><span id="dlabel">Today</span><input type="date" id="date" aria-label="Travel date"></label>
+</div>
+<div class="chips">
+  <button type="button" class="chip" data-type="taxi"><span data-i="car"></span>Taxi Ready</button>
+  <button type="button" class="chip" data-type="looking"><span data-i="people"></span>Looking</button>
+  <select id="sort" aria-label="Sort results"><option value="time">Sort: Time</option><option value="dest">Sort: Destination</option><option value="match">Sort: Closest match</option></select>
+</div>
+<div id="banner"></div>
+<div class="sec"><span id="count">Available departures</span><span class="live"><i class="dot"></i> Local demo</span></div>
+<div id="list"></div>
+<div class="alertbar"><span class="tile" data-i="target"></span><span class="t">Auto-alert when another taxi fills</span><button type="button" class="sw" id="auto" role="switch" aria-checked="true" aria-label="Auto-alert when another taxi fills"></button></div>
+</main>
+</div>
+<script src="js/demo-api.js"></script>
+<script src="js/common.js"></script>
+<script src="js/rides.js"></script>
+</body>
+</html>

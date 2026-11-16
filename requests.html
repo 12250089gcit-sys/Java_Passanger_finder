@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>My Requests - Taxi Passenger Finder</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/styles.css">
+</head>
+<body data-page="requests">
+<div class="app">
+<main>
+<div class="seg" id="tabs" style="margin-top:0">
+  <button type="button" class="on" data-tab="active">Active (<span id="na">0</span>)</button>
+  <button type="button" data-tab="history">History (<span id="nh">0</span>)</button>
+</div>
+<div id="list"></div>
+<a class="fab" href="post.html"><span data-i="plus"></span>New ride</a>
+</main>
+</div>
+<script src="js/demo-api.js"></script>
+<script src="js/common.js"></script>
+<script src="js/requests.js"></script>
+</body>
+</html>
