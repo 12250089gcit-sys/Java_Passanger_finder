@@ -20,10 +20,10 @@
   </div>
   <section class="card recovery-card" aria-labelledby="recovery-title">
     <h3 id="recovery-title">Reset your password</h3>
-    <p class="recovery-copy">Enter your student ID or account email. We’ll send a one-time reset code to your recovery email.</p>
+    <p class="recovery-copy">Enter the email address on your account. We’ll send you a one-time reset code.</p>
     <form id="requestResetForm" novalidate>
-      <label class="l" for="resetContact">Student ID or email</label>
-      <div class="field"><span data-i="id"></span><input id="resetContact" autocomplete="username" placeholder="student@university.edu" required></div>
+      <label class="l" for="resetContact">Account email</label>
+      <div class="field"><span data-i="mail"></span><input id="resetContact" type="email" autocomplete="email" placeholder="you@university.edu" required></div>
       <p class="err hide" id="requestError" role="alert"></p>
       <button class="btn" id="requestCode" type="submit" style="margin-top:16px">Get reset code</button>
     </form>
@@ -31,7 +31,7 @@
     <form id="completeResetForm" class="hide" novalidate>
       <p class="recovery-copy" id="codeInstructions"></p>
       <label class="l" for="resetCode">6-digit reset code</label>
-      <div class="field"><span data-i="key"></span><input id="resetCode" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="000000" required></div>
+      <div class="field"><span data-i="key"></span><input id="resetCode" type="text" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" placeholder="000000" required></div>
       <label class="l" for="newPassword">New password</label>
       <div class="field"><span data-i="lock"></span><input id="newPassword" type="password" autocomplete="new-password" minlength="6" placeholder="At least 6 characters" required></div>
       <label class="l" for="confirmPassword">Confirm new password</label>

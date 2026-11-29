@@ -47,9 +47,9 @@ mvn compile
 mvn exec:java -Dexec.mainClass="com.taxifinder.ApiServer"
 ```
 
-Then open [http://localhost:8080](http://localhost:8080). The frontend calls the Java API for registration, login, ride groups, requests, preferences, profile photos, and notifications. The API saves its state locally so rides remain available after refreshes and server restarts. Password recovery sends a one-time code through Resend when `RESEND_API_KEY` and `RESEND_FROM` are configured; codes expire after 10 minutes, allow five attempts, and create a fresh sign-in session before opening the rides dashboard. Without email settings, local development prints the code in the Java server console. This is a classroom prototype; do not use real passwords or personal information.
+Then open [http://localhost:8080](http://localhost:8080). The frontend calls the Java API for registration, login, ride groups, requests, preferences, profile photos, and notifications. The API saves its state locally so rides remain available after refreshes and server restarts. Password recovery emails a one-time code through Resend when `RESEND_API_KEY` and `RESEND_FROM` are configured. Codes expire after 10 minutes, allow five attempts, and create a fresh sign-in session before opening the rides dashboard. For local-only development, set `RESET_CODE_CONSOLE=true` to print codes in the Java server console when email settings are missing. Without email settings or that local-only option, password reset reports that email delivery is unavailable and does not create a code.
 
-To enable email delivery, create a Resend API key and verify the sender domain you want to use. In the same PowerShell window where you start the Java API, set:
+To enable email delivery, create a Resend API key and verify the sender domain you want to use. For a Render deployment, open the service's **Environment** settings and add `RESEND_API_KEY` as a secret and `RESEND_FROM` as the sender address, for example `Taxi Passenger Finder <reset@your-verified-domain.com>`. Save the settings and redeploy the service. Do not put the API key in source files or share it in chat. For local development, set:
 
 ```powershell
 $env:RESEND_API_KEY = "re_your_send_only_key"
@@ -57,7 +57,7 @@ $env:RESEND_FROM = "Taxi Passenger Finder <reset@your-verified-domain.com>"
 mvn exec:java -Dexec.mainClass="com.taxifinder.ApiServer"
 ```
 
-Keep the key private and out of source files. Accounts can use their login email as the recovery address, or add a separate recovery email from Profile. The app sends the recipient address and reset code to Resend to deliver the message.
+Keep the key private and out of source files. Accounts use their login email for reset codes. The app sends that address and the code to Resend to deliver the message. To enable console codes only for local testing, set `$env:RESET_CODE_CONSOLE = "true"` before starting the Java API; do not enable this on a hosted deployment.
 
 The frontend and API use these routes: `GET /api/locations`, `POST /api/register`, `POST /api/login`, `POST /api/forgot-password`, `POST /api/reset-password`, `GET /api/me`, `POST /api/logout`, `GET/POST /api/groups`, `GET /api/groups/{id}`, `POST /api/groups/{id}/join`, `GET /api/requests`, `PUT/DELETE /api/requests/{id}`, `PUT /api/me/preferences`, `PUT /api/me/email`, `POST /api/me/password`, `POST /api/me/photo`, and the notification routes under `/api/notifications`.
 

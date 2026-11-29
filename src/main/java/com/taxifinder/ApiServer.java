@@ -114,18 +114,23 @@ public final class ApiServer {
         if (path.equals("logout") && method.equals("POST")) { TOKENS.remove(bearer(x)); return obj("ok", true); }
         if (path.equals("forgot-password") && method.equals("POST")) {
             String contact = str(b, "contact").trim();
-            String message = emailConfigured()
-                    ? "If an account with a recovery email exists, a reset code has been sent. It expires in 10 minutes."
+            boolean sendEmail = emailConfigured();
+            boolean allowConsoleCode = Boolean.parseBoolean(System.getenv("RESET_CODE_CONSOLE"));
+            if (!sendEmail && !allowConsoleCode) {
+                throw new ApiError(503, "Password reset email is not configured yet. Please contact the app administrator.");
+            }
+            String message = sendEmail
+                    ? "If an account with this email exists, a reset code has been sent. It expires in 10 minutes."
                     : "For local testing, the reset code appears in the Java server console. It expires in 10 minutes.";
             if (!contact.isEmpty()) {
                 User account = USERS.values().stream().filter(u -> u.contact.equalsIgnoreCase(contact) || emailFor(u).equalsIgnoreCase(contact)).findFirst().orElse(null);
                 if (account != null) {
                     String recipient = emailFor(account);
-                    if (!emailConfigured() || isEmail(recipient)) {
+                    if ((sendEmail && isEmail(recipient)) || (!sendEmail && allowConsoleCode)) {
                         String code = String.format(Locale.ROOT, "%06d", RANDOM.nextInt(1_000_000));
                         String key = normalizeContact(account.contact);
                         RESET_CHALLENGES.put(key, new ResetChallenge(account.id, code, Instant.now().plusSeconds(600)));
-                        if (emailConfigured()) {
+                        if (sendEmail) {
                             try { sendResetEmail(recipient, code); }
                             catch (RuntimeException e) { RESET_CHALLENGES.remove(key); throw e; }
                         } else {
@@ -453,7 +458,8 @@ public final class ApiServer {
 
     private static boolean emailConfigured() {
         String key = System.getenv("RESEND_API_KEY");
-        return key != null && !key.isBlank();
+        String from = System.getenv("RESEND_FROM");
+        return key != null && !key.isBlank() && from != null && !from.isBlank();
     }
 
     private static String emailFor(User user) {
