@@ -1,12 +1,13 @@
 /* post.js - create a ride request: search for a match first, otherwise create a new ride */
 (async () => {
   const me = await initShell('post'); if (!me) return;
-  let type = 'looking', seats = 2;
+  const type = 'looking';
+  let seats = 2;
   const pickup = $('#pickup'), dest = $('#dest'), date = $('#date'), time = $('#time'), err = $('#err');
 
-  const locs = (await api('/locations')).locations;
-  $('#locs').innerHTML = locs.map(l => `<option value="${esc(l)}">`).join('');
-  const canon = v => locs.find(l => l.toLowerCase() === v.trim().toLowerCase());
+  const locs = (await api('/locations')).locations.filter(l => ['Town', 'College'].includes(l));
+  const locationOptions = locs.map(l => `<option value="${esc(l)}">${esc(l)}</option>`).join('');
+  pickup.innerHTML = dest.innerHTML = locationOptions;
 
   const d = new Date(Date.now() + 30 * 60000);
   const mins = Math.ceil((d.getHours() * 60 + d.getMinutes()) / 5) * 5;
@@ -19,7 +20,6 @@
       ? `Find a taxi with ${seats} available seat${seats > 1 ? 's' : ''}.`
       : `Offer ${seats} free seat${seats > 1 ? 's' : ''} in your taxi.`;
     $('#submitText').textContent = type === 'looking' ? 'Post ride' : 'Offer seats';
-    $$('#mode button').forEach(b => b.classList.toggle('on', b.dataset.type === type));
   }
   const fail = m => { err.textContent = m; err.classList.remove('hide'); };
 
@@ -27,7 +27,7 @@
   async function submit() {
     if (submitting) return;
     err.classList.add('hide');
-    const p = canon(pickup.value), q = canon(dest.value);
+    const p = pickup.value, q = dest.value;
     if (!p || !q) return fail('Choose your pickup and destination from the list.');
     if (p === q) return fail('Pickup and destination must be different.');
     if (!date.value || !time.value) return fail('Choose a date and time.');
@@ -56,12 +56,10 @@
 
   document.addEventListener('click', e => {
     const t = e.target.closest('button'); if (!t) return;
-    if (t.dataset.type) { type = t.dataset.type; refresh(); }
-    else if (t.id === 'less') { seats = Math.max(1, seats - 1); refresh(); }
+    if (t.id === 'less') { seats = Math.max(1, seats - 1); refresh(); }
     else if (t.id === 'more') { seats = Math.min(3, seats + 1); refresh(); }
-    else if (t.id === 'pick') { pickup.value = ''; pickup.focus(); }
     else if (t.id === 'submit') submit();
   });
   sessionStorage.removeItem('tpf-pending');
-  pickup.value = 'Royal Campus Hub'; dest.value = 'Clock Tower'; refresh();
+  pickup.value = 'Town'; dest.value = 'College'; refresh();
 })();

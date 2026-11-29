@@ -12,14 +12,9 @@
 <div class="app">
 <main>
 <div class="pageintro"><div><p class="eyebrow">PLAN A JOURNEY</p><h2>Post a ride</h2><p>Share your route with other students travelling the same way.</p></div><span class="pill"><i class="dot"></i>Campus rides</span></div>
-<div class="seg" id="mode">
-  <button type="button" class="on" data-type="looking">Need a ride</button>
-  <button type="button" data-type="taxi">Offer taxi seats</button>
-</div>
 <div class="card">
-  <div class="field" style="margin-bottom:8px"><span class="pin" data-i="pin"></span><input id="pickup" list="locs" autocomplete="off" placeholder="Pickup location" aria-label="Pickup location"><button type="button" class="tgt" id="pick" aria-label="Show all pickup places" data-i="target"></button></div>
-  <div class="field"><span class="pin f" data-i="flag"></span><input id="dest" list="locs" autocomplete="off" placeholder="Destination" aria-label="Destination"></div>
-  <datalist id="locs"></datalist>
+  <div class="field" style="margin-bottom:8px"><span class="pin" data-i="pin"></span><select id="pickup" aria-label="Pickup location"></select></div>
+  <div class="field"><span class="pin f" data-i="flag"></span><select id="dest" aria-label="Destination"></select></div>
   <div class="row2">
     <div class="field"><span data-i="cal"></span><input id="date" type="date" aria-label="Travel date"></div>
     <div class="field"><span data-i="clock"></span><input id="time" type="time" aria-label="Departure time"></div>

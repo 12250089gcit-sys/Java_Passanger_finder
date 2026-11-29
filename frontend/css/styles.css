@@ -305,3 +305,25 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{ou
 .datepill input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
 @media(max-width:600px){.routecard{grid-template-columns:minmax(0,1fr) 36px minmax(0,1fr);gap:10px;padding:12px}.datepill{grid-column:1/-1;grid-template-columns:34px minmax(0,1fr) 16px;min-height:50px;padding:7px 10px}.dateIcon{width:34px;height:34px}}
 @media(max-width:390px){.routecard{gap:6px;padding:10px}.routeField{grid-template-columns:32px minmax(0,1fr);gap:7px}.routeField .tile{width:32px;height:32px;border-radius:10px;font-size:16px}.routecard select{font-size:12px;padding-right:12px}.routeLabel{font-size:8px}.routecard .swap{width:30px;height:30px;font-size:13px}}
+
+/* Shared page alignment and narrow-screen safeguards */
+main{padding-inline:clamp(16px,4vw,32px)}
+main>*{min-width:0}
+.pageintro{width:100%;align-items:flex-start;margin:0 0 20px}
+.pageintro>div{flex:1;min-width:0}
+.pageintro>.pill{flex:none}
+.card,.list,.emptyState{width:100%;min-width:0}
+#lf,#rf{width:100%;max-width:520px;margin-left:auto;margin-right:auto}
+.recovery-card{width:100%;margin-left:auto;margin-right:auto}
+.row2>div,.field{min-width:0}
+.field input,.field select{min-width:0}
+.rr .side{min-width:0;overflow-wrap:anywhere}
+.rr .mid{min-width:clamp(64px,18vw,90px)}
+.fab{max-width:calc(100% - 32px)}
+@media(max-width:600px){main{padding:22px 16px 106px}.pageintro{margin-bottom:18px}.pageintro>.pill{font-size:11px;padding:5px 8px}.recovery-card{padding:18px}}
+
+.logo{display:block;flex:0 0 42px;padding:0;overflow:hidden;border-radius:10px}
+.logo img{display:block;width:100%;height:100%;object-fit:cover}
+.logobig{overflow:hidden;padding:0}
+.logobig img{display:block;width:100%;height:100%;object-fit:cover;border-radius:inherit}
+.recovery-card>a.recovery-back{display:block;width:100%;margin:14px 0 0;text-align:left;align-self:flex-start}

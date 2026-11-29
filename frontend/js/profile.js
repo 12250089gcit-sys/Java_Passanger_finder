@@ -2,7 +2,7 @@
 (async () => {
   let me = await initShell('profile'); if (!me) return;
   const COP = { coed: ['Co-ed', 'Any / Co-ed groups'], women: ['Women only', 'Rides with women only'], men: ['Men only', 'Rides with men only'] };
-  const YEARS = { 1: '1st Year', 2: '2nd Year', 3: '3rd Year', 4: '4th Year', 5: '5th Year', 6: '6th Year' };
+  const YEARS = { '-1': 'Guest', 1: '1st Year', 2: '2nd Year', 3: '3rd Year', 4: '4th Year', 5: '5th Year', 6: '6th Year' };
 
   function fill() {
     $('#photo').innerHTML = me.photo ? `<img src="${esc(me.photo)}" alt="Your photo">` : esc(initials(me.name));
@@ -42,7 +42,7 @@
 
   $('#verify').onclick = () => sheet(`<h3 class="h">Student details</h3>
     <div class="mem"><b>${esc(me.contact)}</b><small>${esc(me.institution)}</small></div>
-    <p class="hint" style="margin:10px 0">This prototype does not verify student identities. Do not use real account credentials.</p>${closeBtn}`);
+    ${closeBtn}`);
 
   $('#recoveryEmail').onclick = () => {
     sheet(`<h3 class="h">Recovery email</h3><p class="hint">We’ll send password reset codes to this address.</p>

@@ -31,7 +31,7 @@ import java.util.concurrent.Executors;
 /** HTTP adapter for the browser frontend. API state is saved locally between runs. */
 public final class ApiServer {
     private static final Gson JSON = new Gson();
-    private static final List<String> LOCATIONS = List.of("College", "Town", "Clock Tower", "Royal Campus Hub", "Main Gate");
+    private static final List<String> LOCATIONS = List.of("Town", "College");
     private static final Map<String, User> USERS = new LinkedHashMap<>();
     private static final Map<String, Group> GROUPS = new LinkedHashMap<>();
     private static final Map<String, String> TOKENS = new HashMap<>();
@@ -196,10 +196,29 @@ public final class ApiServer {
             if (state.users != null) USERS.putAll(state.users);
             if (state.groups != null) GROUPS.putAll(state.groups);
             if (state.tokens != null) TOKENS.putAll(state.tokens);
+            boolean migratedLocations = false;
+            for (Group group : GROUPS.values()) {
+                String pickup = currentLocation(group.pickup), destination = currentLocation(group.destination);
+                if (!Objects.equals(group.pickup, pickup) || !Objects.equals(group.destination, destination)) {
+                    group.pickup = pickup;
+                    group.destination = destination;
+                    migratedLocations = true;
+                }
+            }
+            if (migratedLocations) saveState();
             System.out.printf("Loaded %d accounts and %d rides from %s%n", USERS.size(), GROUPS.size(), DATA_FILE);
         } catch (IOException | RuntimeException e) {
             System.err.println("Could not load saved ride data: " + e.getMessage());
         }
+    }
+
+    private static String currentLocation(String location) {
+        if (location == null) return "Town";
+        return switch (location.trim().toLowerCase(Locale.ROOT)) {
+            case "town", "clock tower" -> "Town";
+            case "college", "royal campus hub", "main gate" -> "College";
+            default -> location;
+        };
     }
 
     private static void saveState() {

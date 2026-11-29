@@ -11,25 +11,24 @@
 <body data-page="register">
 <div class="app">
 <main>
-<div class="ctr hero"><h2 class="h">Create account</h2>
-  <p class="small" style="color:#5a4f44">Register with your Student ID or .edu email</p></div>
+<div class="ctr hero"><div class="logobig"><img src="assets/taxi-passenger-logo.png" alt="Taxi Passenger Finder logo"></div><h2 class="h">Create account</h2>
+  <p class="small" style="color:#5a4f44">Register with your email</p></div>
 <form class="card" id="rf" novalidate style="margin-top:14px">
   <label class="l" for="name">Full name</label>
   <div class="field"><span data-i="user"></span><input id="name" autocomplete="name" placeholder="Pema Choden"></div>
-  <label class="l" for="uid"><span>Student ID or Email</span><span class="edu"><span data-i="cap"></span> Student ID / .edu email</span></label>
-  <div class="field"><span data-i="id"></span><input id="uid" autocomplete="username" placeholder="12250089 or you@university.edu"></div>
-  <label class="l" for="email">Recovery email</label>
-  <div class="field"><span data-i="mail"></span><input id="email" type="email" autocomplete="email" placeholder="you@example.com" required></div>
+  <label class="l" for="uid">Email</label>
+  <div class="field"><span data-i="mail"></span><input id="uid" type="email" autocomplete="email" placeholder="you@university.edu" required></div>
   <label class="l" for="prog">Programme (optional)</label>
   <div class="field"><span data-i="cap"></span><input id="prog" placeholder="B.Sc Computer Science"></div>
   <div class="row2">
-    <div><label class="l" for="year">Year</label><div class="field"><select id="year"><option value="0">-</option><option value="1">1st year</option><option value="2">2nd year</option><option value="3">3rd year</option><option value="4">4th year</option><option value="5">5th year</option></select></div></div>
+    <div><label class="l" for="year">Year</label><div class="field"><select id="year"><option value="0">-</option><option value="1">1st year</option><option value="2">2nd year</option><option value="3">3rd year</option><option value="4">4th year</option><option value="-1">Guest</option></select></div></div>
     <div><label class="l" for="gender">Gender (optional)</label><div class="field"><select id="gender"><option value="">Prefer not to say</option><option value="female">Female</option><option value="male">Male</option></select></div></div>
   </div>
   <label class="l" for="pw">Password or PIN (min. 6)</label>
   <div class="field"><span data-i="lock"></span><input id="pw" type="password" autocomplete="new-password" placeholder="••••••••"><button type="button" class="eye" aria-label="Show password" data-i="eye"></button></div>
+  <label class="l" for="confirmPw">Confirm password</label>
+  <div class="field"><span data-i="lock"></span><input id="confirmPw" type="password" autocomplete="new-password" placeholder="Enter your password again"></div>
   <p class="hint" style="margin:8px 0 0">Gender is only used for the Co-passenger Filter on your Profile.</p>
-  <p class="hint" style="margin:8px 0 0">Prototype only: demo account data is saved on this computer. Do not use a real password.</p>
   <p class="err hide" id="err" role="alert"></p>
   <button class="btn" type="submit" style="margin-top:14px">Register <span data-i="arrow"></span></button>
 </form>

@@ -8,21 +8,23 @@
   sessionStorage.removeItem('tpf-posted-search');
 
   const from = $('#from'), to = $('#to'), date = $('#date'), sort = $('#sort');
-  const locs = (await api('/locations')).locations;
-  const locationOptions = `<option value="*">All locations</option>${locs.map(l => `<option value="${esc(l)}">${esc(l)}</option>`).join('')}`;
+  const routeLocations = ['Town', 'College'];
+  const locationOptions = routeLocations.map(l => `<option value="${esc(l)}">${esc(l)}</option>`).join('');
   from.innerHTML = to.innerHTML = locationOptions;
-  from.value = '*'; to.value = '*'; date.value = ''; date.min = TODAY;
+  from.value = 'Town'; to.value = 'College'; date.value = ''; date.min = TODAY;
   if (!pending && !postedSearch && rememberedSearch) {
-    if (rememberedSearch.pickup) from.value = rememberedSearch.pickup;
-    if (rememberedSearch.destination) to.value = rememberedSearch.destination;
-    if (rememberedSearch.date) date.value = rememberedSearch.date;
+    if (routeLocations.includes(rememberedSearch.pickup)) from.value = rememberedSearch.pickup;
+    if (routeLocations.includes(rememberedSearch.destination)) to.value = rememberedSearch.destination;
   }
   if (pending) {            // coming from "Post a ride" with matches
-    from.value = pending.pickup; to.value = pending.destination; date.value = pending.date;
+    if (routeLocations.includes(pending.pickup)) from.value = pending.pickup;
+    if (routeLocations.includes(pending.destination)) to.value = pending.destination;
+    date.value = pending.date;
     type = pending.type === 'looking' ? 'taxi' : 'looking'; sort.value = 'match';
   }
   if (postedSearch) {
-    from.value = postedSearch.pickup; to.value = postedSearch.destination; date.value = postedSearch.date;
+    if (routeLocations.includes(postedSearch.pickup)) from.value = postedSearch.pickup;
+    if (routeLocations.includes(postedSearch.destination)) to.value = postedSearch.destination;
   }
   const rememberSearch = () => {
     try { localStorage.setItem('tpf-last-ride-search', JSON.stringify({ pickup: from.value, destination: to.value, date: date.value })); }
@@ -40,7 +42,9 @@
   }
 
   function render() {
-    $('#dlabel').textContent = dayLabel(date.value) || 'All dates';
+    $('#dlabel').textContent = date.value
+      ? new Date(`${date.value}T00:00:00`).toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' })
+      : 'Any date';
     $('#banner').innerHTML = pending
       ? '<div class="banner">Match found! Join a ride below, or <button type="button" id="postNew">post yours as a new ride</button></div>'
       : postedSearch ? '<div class="banner">Your ride was posted and is shown below.</div>' : '';
@@ -55,7 +59,7 @@
         <div class="route"><span class="a">${esc(g.pickup)}</span><i class="ln">${icon(taxi ? 'car' : 'people')}</i><span class="b">${esc(g.destination)}</span></div>
         <div class="rb"><div class="price">Seat sharing<small>fare agreed directly</small></div>
           ${g.isOwner ? '<span class="ownTag">Your ride</span>' : `<button type="button" class="join ${taxi ? '' : 'alt'}" data-j="${g.id}">${taxi ? 'Join' : 'Request'} ${icon('arrow')}</button>`}</div></div>`;
-    }).join('') : `<div class="emptyState"><span class="emptyIcon">${icon('car')}</span><h3>No matching rides</h3><p>There are no departures for this route and date yet. Change your search or post a ride to find fellow travellers.</p><a class="emptyAction" href="post.html">Post a ride ${icon('arrow')}</a></div>`;
+    }).join('') : `<div class="emptyState"><span class="emptyIcon">${icon('car')}</span><h3>No matching rides</h3><p>There are no departures from ${esc(from.value)} to ${esc(to.value)}${date.value ? ` on ${esc(date.value)}` : ''} yet. Try the other direction or post a ride.</p><a class="emptyAction" href="post.html">Post a ride ${icon('arrow')}</a></div>`;
   }
 
   async function join(id) {
@@ -90,7 +94,15 @@
     else if (t.id === 'swap') { [from.value, to.value] = [to.value, from.value]; rememberSearch(); load(); }
     else if (t.classList.contains('datepill')) { try { date.showPicker(); } catch { /* browser without showPicker */ } }
   });
-  [from, to, date].forEach(el => el.addEventListener('change', () => { rememberSearch(); load(); }));
+  from.addEventListener('change', () => {
+    to.value = from.value === 'Town' ? 'College' : 'Town';
+    rememberSearch(); load();
+  });
+  to.addEventListener('change', () => {
+    from.value = to.value === 'Town' ? 'College' : 'Town';
+    rememberSearch(); load();
+  });
+  date.addEventListener('change', () => { rememberSearch(); load(); });
   sort.addEventListener('change', load);
   load();
   setInterval(load, 10000);   // Refreshes ride data while the page is open.

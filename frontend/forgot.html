@@ -13,7 +13,7 @@
 <div class="app">
 <main>
   <div class="ctr hero">
-    <div class="logobig"><div data-i="lock"></div></div>
+    <div class="logobig"><img src="assets/taxi-passenger-logo.png" alt="Taxi Passenger Finder logo"></div>
     <p class="eyebrow">ACCOUNT ACCESS</p>
     <h2 class="h">Password help</h2>
     <p class="small mut" style="margin-top:8px">We’ll help you get back to your account.</p>
@@ -21,7 +21,6 @@
   <section class="card recovery-card" aria-labelledby="recovery-title">
     <h3 id="recovery-title">Reset your password</h3>
     <p class="recovery-copy">Enter your student ID or account email. We’ll send a one-time reset code to your recovery email.</p>
-    <p class="recovery-help">If email sending isn’t configured yet, the local test code appears in the Java server console. Codes expire in 10 minutes.</p>
     <form id="requestResetForm" novalidate>
       <label class="l" for="resetContact">Student ID or email</label>
       <div class="field"><span data-i="id"></span><input id="resetContact" autocomplete="username" placeholder="student@university.edu" required></div>
@@ -41,6 +40,7 @@
       <button class="btn" id="resetPassword" type="submit" style="margin-top:16px">Verify code &amp; continue</button>
       <button class="link recovery-back" id="requestAnotherCode" type="button">Request another code</button>
     </form>
+    <a class="link recovery-back" href="login.html">Return to sign in</a>
 
   </section>
 </main>

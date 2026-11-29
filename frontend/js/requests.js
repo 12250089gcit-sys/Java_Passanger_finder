@@ -10,7 +10,7 @@
   const card = r => {
     const full = r.seatsLeft === 0;
     return `<div class="card">
-      <div class="rb"><span class="badge ${full ? 'full' : ''}"><i class="dot"></i>${full ? 'Taxi full' : 'Matching'} • ${r.taken}/${r.capacity} joined</span>
+      <div class="rb"><span class="badge ${full ? 'full' : ''}"><i class="dot"></i>${r.isOwner ? 'Posted by you' : full ? 'Ride full' : 'Joined ride'} • ${r.taken}/${r.capacity} joined</span>
         <span class="in">${icon('clock')} ${until(r.date, r.time)}</span></div>
       <div class="rr">
         <div class="side"><span class="tile">${icon('pin')}</span><b>${esc(r.pickup)}</b><small>PICKUP</small></div>

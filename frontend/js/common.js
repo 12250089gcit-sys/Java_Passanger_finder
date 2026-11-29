@@ -119,11 +119,11 @@ async function showGroup(id) {
 /* ---------- page shell: header, bottom nav, sheet, toast ---------- */
 async function initShell(page, { auth = true } = {}) {
   const app = $('.app');
-  app.insertAdjacentHTML('afterbegin', `<header>
-    <a class="logo h" href="${auth ? 'rides.html' : 'login.html'}" aria-label="Taxi Passenger Finder home">TF</a>
-    <div class="t"><h1 class="h">Taxi Passenger Finder</h1><p>Connected to Java backend</p></div>
-    ${auth ? `<button type="button" class="ib" id="bell" aria-label="Notifications"><span data-i="bell"></span><span class="bd hide" id="bd">0</span></button>
-    <a class="ib p" href="profile.html" aria-label="Profile" data-i="user"></a>` : ''}</header>`);
+  if (auth) app.insertAdjacentHTML('afterbegin', `<header>
+    <a class="logo" href="rides.html" aria-label="Taxi Passenger Finder home"><img src="assets/taxi-passenger-logo.png" alt="Taxi Passenger Finder logo"></a>
+    <div class="t"><h1 class="h">Taxi Passenger Finder</h1></div>
+    <button type="button" class="ib" id="bell" aria-label="Notifications"><span data-i="bell"></span><span class="bd hide" id="bd">0</span></button>
+    <a class="ib p" href="profile.html" aria-label="Profile" data-i="user"></a></header>`);
   app.insertAdjacentHTML('beforeend', '<div class="sheet hide" id="sheet"><div id="sheetBody"></div></div><div class="toast" id="toast" role="status"></div>');
   if (auth) {
     if (!Auth.token) { location.replace('login.html'); return null; }
