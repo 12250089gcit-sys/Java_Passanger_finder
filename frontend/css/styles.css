@@ -2,7 +2,7 @@
 :root{--bg:#fbf8f3;--card:#fff;--chip:#f3f1ea;--ink:#1d1b19;--mut:#7a6f64;--or:#dc8229;--or-d:#b86618;--or-l:#fde7d3;--gr:#1e7a38;--gr-l:#dff0e2;--rd:#c0342b;--rd-l:#fde8e6;--dark:#1f1f1f}
 *{box-sizing:border-box;margin:0}
 html,body{height:100%}
-body{font:500 14px/1.35 "Plus Jakarta Sans",system-ui,sans-serif;background:#e9e4da;color:var(--ink);color-scheme:light}
+body{font:500 14px/1.35 "Plus Jakarta Sans",system-ui,sans-serif;background:#e9e4da;color:var(--ink);color-scheme:light;overflow:hidden;overscroll-behavior:none}
 button,input,select{font:inherit;color:inherit}
 button{border:0;background:none;cursor:pointer}
 input,select{border:0;background:none;outline:0;width:100%;min-width:0}
@@ -160,13 +160,13 @@ label.l:first-child{margin-top:0}.edu{color:var(--gr)}
 :root{--bg:#f3f6fb;--card:#fff;--chip:#f1f4f8;--ink:#17243b;--mut:#68758a;--or:#2858bd;--or-d:#1e469c;--or-l:#e8efff;--gr:#14734a;--gr-l:#e4f4eb;--rd:#b93842;--rd-l:#fff0f0;--dark:#14243c}
 body{background:#e9eef5;color:var(--ink);font-family:Inter,"Segoe UI",system-ui,sans-serif;font-weight:400}
 .h{font-family:Inter,"Segoe UI",sans-serif;font-weight:700;text-transform:none;letter-spacing:-.025em}
-.app{width:min(100%,960px);max-width:960px;height:100dvh;max-height:none;background:var(--bg);box-shadow:0 18px 60px #14243c18}
+.app{width:min(100%,960px);max-width:960px;height:100vh;height:100svh;max-height:none;background:var(--bg);box-shadow:0 18px 60px #14243c18}
 header{background:#fff;color:var(--ink);border-bottom:1px solid #e1e7f0;padding:16px 32px}
 header .logo{background:var(--dark);color:#fff;border-radius:12px;font-family:Inter,"Segoe UI",sans-serif;font-size:18px;letter-spacing:-.04em}
 header h1{font:700 17px/1.15 Inter,"Segoe UI",sans-serif;letter-spacing:-.02em;text-transform:none}
 header p{color:var(--mut);font-size:12px;margin-top:3px}
 header .ib{color:var(--dark)}header .ib.p{background:#edf2fa;color:var(--dark)}
-main{width:100%;max-width:760px;margin:0 auto;padding:30px 32px 112px}
+main{width:100%;max-width:760px;margin:0 auto;padding:30px 32px 112px;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
 nav{background:#fff;border-top:1px solid #e1e7f0;padding:10px 8px calc(10px + env(safe-area-inset-bottom,0px));left:50%;right:auto;width:min(100%,960px);transform:translateX(-50%)}
 nav a{color:#6a7890;font-size:11px;font-weight:600}nav .on{color:var(--or)}nav svg{font-size:20px}
 .pageintro{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;margin:2px 0 22px}
