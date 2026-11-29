@@ -58,7 +58,7 @@
           <span class="seat ${low ? 'low' : ''}"><i class="dot"></i>${low ? '1 seat left' : g.seatsLeft + ' seats'}</span></div>
         <div class="route"><span class="a">${esc(g.pickup)}</span><i class="ln">${icon(taxi ? 'car' : 'people')}</i><span class="b">${esc(g.destination)}</span></div>
         <div class="rb"><div class="price">Seat sharing<small>fare agreed directly</small></div>
-          ${g.isOwner ? '<span class="ownTag">Your ride</span>' : `<button type="button" class="join ${taxi ? '' : 'alt'}" data-j="${g.id}">${taxi ? 'Join' : 'Request'} ${icon('arrow')}</button>`}</div></div>`;
+          ${g.isOwner ? '<span class="ownTag">Your ride</span>' : g.isMember ? '<span class="ownTag">Joined</span>' : g.joinRequestStatus === 'pending' ? '<span class="ownTag">Request sent</span>' : `<button type="button" class="join ${taxi ? '' : 'alt'}" data-j="${g.id}">Request to join ${icon('arrow')}</button>`}</div></div>`;
     }).join('') : `<div class="emptyState"><span class="emptyIcon">${icon('car')}</span><h3>No matching rides</h3><p>There are no departures from ${esc(from.value)} to ${esc(to.value)}${date.value ? ` on ${esc(date.value)}` : ''} yet. Try the other direction or post a ride.</p><a class="emptyAction" href="post.html">Post a ride ${icon('arrow')}</a></div>`;
   }
 
@@ -66,7 +66,7 @@
     try {
       await api(`/groups/${id}/join`, { method: 'POST', body: JSON.stringify({ passengers: seatsNeeded() }) });
       sessionStorage.removeItem('tpf-pending');
-      toast('You joined the ride');
+      toast('Join request sent to the ride owner');
       setTimeout(() => { location.href = 'requests.html'; }, 700);
     } catch (e) { toast(e.message); }
   }

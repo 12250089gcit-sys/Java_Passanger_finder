@@ -189,6 +189,8 @@ public final class ApiServer {
             Group g = group(p[1]); return obj("group", groupView(g, user));
         }
         if (p.length == 3 && p[0].equals("groups") && p[2].equals("join") && method.equals("POST")) return join(p[1], b, user);
+        if (p.length == 4 && p[0].equals("groups") && p[2].equals("join-requests") && method.equals("PUT")) return decideJoinRequest(p[1], p[3], b, user);
+        if (p.length == 4 && p[0].equals("groups") && p[2].equals("join-requests") && method.equals("DELETE")) return withdrawJoinRequest(p[1], p[3], user);
         if (path.equals("requests") && method.equals("GET")) return requests(user);
         if (p.length == 2 && p[0].equals("requests") && method.equals("DELETE")) return cancel(p[1], user);
         if (p.length == 2 && p[0].equals("requests") && method.equals("PUT")) return modify(p[1], b, user);
@@ -207,6 +209,7 @@ public final class ApiServer {
             if (state.tokens != null) TOKENS.putAll(state.tokens);
             boolean migratedLocations = false;
             for (Group group : GROUPS.values()) {
+                if (group.joinRequests == null) group.joinRequests = new ArrayList<>();
                 String pickup = currentLocation(group.pickup), destination = currentLocation(group.destination);
                 if (!Objects.equals(group.pickup, pickup) || !Objects.equals(group.destination, destination)) {
                     group.pickup = pickup;
@@ -324,21 +327,60 @@ public final class ApiServer {
         if (!g.status.equals("WAITING")) throw bad("This ride is no longer available.");
         if (g.ownerId.equals(user.id) || g.members.stream().anyMatch(m -> m.userId.equals(user.id))) throw bad("You are already part of this ride.");
         if (passengers < 1 || passengers > g.seatsLeft()) throw bad("Not enough seats are available.");
-        g.members.add(new Member(user.id, passengers)); if (g.seatsLeft() == 0) g.status = "GROUPED";
-        User owner = USERS.get(g.ownerId); if (owner != null) owner.notifications.add(new Note(id("n"), user.name + " joined your ride."));
-        return obj("group", groupView(g, user));
+        if (g.joinRequests.stream().anyMatch(r -> r.userId.equals(user.id) && r.status.equals("PENDING"))) throw bad("You already have a pending request for this ride.");
+        JoinRequest request = new JoinRequest(id("jr"), user.id, passengers);
+        g.joinRequests.add(request);
+        User owner = USERS.get(g.ownerId); if (owner != null) owner.notifications.add(new Note(id("n"), user.name + " requested to join your ride."));
+        return obj("request", joinRequestView(g, request), "group", groupView(g, user));
+    }
+
+    private static JsonObject decideJoinRequest(String groupId, String requestId, JsonObject b, User user) {
+        Group g = group(groupId); if (!g.ownerId.equals(user.id)) throw new ApiError(403, "Only the ride owner can review join requests.");
+        JoinRequest request = g.joinRequests.stream().filter(r -> r.id.equals(requestId)).findFirst().orElseThrow(() -> new ApiError(404, "Join request not found."));
+        if (!request.status.equals("PENDING")) throw bad("This request has already been reviewed.");
+        String decision = str(b, "decision");
+        if (!decision.equals("approved") && !decision.equals("rejected")) throw bad("Choose approve or reject.");
+        User requester = USERS.get(request.userId);
+        if (decision.equals("approved")) {
+            if (!g.status.equals("WAITING") || request.passengers > g.seatsLeft()) throw bad("There are not enough seats available to approve this request.");
+            g.members.add(new Member(request.userId, request.passengers));
+            if (g.seatsLeft() == 0) g.status = "GROUPED";
+            request.status = "APPROVED";
+        } else request.status = "REJECTED";
+        if (requester != null) requester.notifications.add(new Note(id("n"), decision.equals("approved") ? "Your request to join " + g.pickup + " to " + g.destination + " was approved." : "Your request to join " + g.pickup + " to " + g.destination + " was declined."));
+        return obj("ok", true, "group", groupView(g, user));
+    }
+
+    private static JsonObject withdrawJoinRequest(String groupId, String requestId, User user) {
+        Group g = group(groupId);
+        JoinRequest request = g.joinRequests.stream().filter(r -> r.id.equals(requestId) && r.userId.equals(user.id)).findFirst().orElseThrow(() -> new ApiError(404, "Join request not found."));
+        if (!request.status.equals("PENDING")) throw bad("Only pending requests can be withdrawn.");
+        request.status = "WITHDRAWN";
+        User owner = USERS.get(g.ownerId); if (owner != null) owner.notifications.add(new Note(id("n"), user.name + " withdrew a ride request."));
+        return obj("ok", true);
+    }
+
+    private static JsonObject joinRequestView(Group g, JoinRequest request) {
+        User requester = USERS.get(request.userId);
+        return obj("id", request.id, "groupId", g.id, "pickup", g.pickup, "destination", g.destination, "date", g.date, "time", g.time,
+                "owner", USERS.containsKey(g.ownerId) ? USERS.get(g.ownerId).name : "Ride owner", "requester", requester == null ? "Student" : requester.name,
+                "passengers", request.passengers, "status", request.status.toLowerCase(Locale.ROOT));
     }
 
     private static JsonObject requests(User user) {
-        List<JsonObject> active = new ArrayList<>(), history = new ArrayList<>();
+        List<JsonObject> active = new ArrayList<>(), history = new ArrayList<>(), incoming = new ArrayList<>(), outgoing = new ArrayList<>();
         for (Group g : GROUPS.values()) {
+            for (JoinRequest jr : g.joinRequests) if (jr.status.equals("PENDING")) {
+                if (g.ownerId.equals(user.id)) incoming.add(joinRequestView(g, jr));
+                else if (jr.userId.equals(user.id)) outgoing.add(joinRequestView(g, jr));
+            }
             Member member = g.members.stream().filter(m -> m.userId.equals(user.id)).findFirst().orElse(null); if (member == null) continue;
             JsonObject row = obj("id", g.id, "groupId", g.id, "pickup", g.pickup, "destination", g.destination, "date", g.date,
                     "time", g.time, "capacity", g.capacity, "seatsLeft", g.seatsLeft(), "taken", g.seatsUsed(), "share", 0,
                     "passengers", member.passengers, "isOwner", g.ownerId.equals(user.id), "members", memberViews(g, user));
             if (g.status.equals("CANCELLED")) { row.addProperty("status", "Cancelled"); history.add(row); } else active.add(row);
         }
-        return obj("active", JSON.toJsonTree(active), "history", JSON.toJsonTree(history));
+        return obj("active", JSON.toJsonTree(active), "history", JSON.toJsonTree(history), "incoming", JSON.toJsonTree(incoming), "outgoing", JSON.toJsonTree(outgoing));
     }
 
     private static JsonObject cancel(String id, User user) {
@@ -361,9 +403,10 @@ public final class ApiServer {
 
     private static JsonObject groupView(Group g, User viewer) {
         User owner = USERS.get(g.ownerId); boolean mine = g.members.stream().anyMatch(m -> m.userId.equals(viewer.id));
+        JoinRequest request = g.joinRequests.stream().filter(r -> r.userId.equals(viewer.id) && r.status.equals("PENDING")).findFirst().orElse(null);
         return obj("id", g.id, "groupId", g.id, "type", g.type, "pickup", g.pickup, "destination", g.destination, "date", g.date, "time", g.time,
                 "capacity", g.capacity, "seatsLeft", g.seatsLeft(), "taken", g.seatsUsed(), "owner", owner == null ? "Taxi provider" : owner.name,
-                "ownerVerified", false, "perSeat", 0, "isMember", mine, "isOwner", g.ownerId.equals(viewer.id), "members", memberViews(g, viewer));
+                "ownerVerified", false, "perSeat", 0, "isMember", mine, "isOwner", g.ownerId.equals(viewer.id), "joinRequestStatus", request == null ? "" : request.status.toLowerCase(Locale.ROOT), "members", memberViews(g, viewer));
     }
 
     private static List<JsonObject> memberViews(Group g, User viewer) {
@@ -460,8 +503,10 @@ public final class ApiServer {
     }
     private static final class Note { String id, text, at; boolean read; Note(String id,String text){this.id=id;this.text=text;this.at=java.time.LocalDateTime.now().toString();} }
     private static final class Member { final String userId; int passengers; Member(String userId,int passengers){this.userId=userId;this.passengers=passengers;} }
+    private static final class JoinRequest { final String id, userId; final int passengers; String status="PENDING"; JoinRequest(String id,String userId,int passengers){this.id=id;this.userId=userId;this.passengers=passengers;} }
     private static final class Group {
         String id, ownerId, type, pickup, destination, date, time, status="WAITING"; int capacity; final List<Member> members=new ArrayList<>();
+        List<JoinRequest> joinRequests=new ArrayList<>();
         int seatsUsed(){return members.stream().mapToInt(m->m.passengers).sum();} int seatsLeft(){return Math.max(0,capacity-seatsUsed());}
     }
 }
