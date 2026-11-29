@@ -11,6 +11,4 @@
       location.href = 'rides.html';
     } catch (x) { err.textContent = x.message; err.classList.remove('hide'); }
   });
-  $('#forgot').onclick = () => toast('Password reset by email is not available yet. You can change your password from Profile after signing in.');
-  $('#gmail').onclick = () => toast('Gmail sign-in needs Google OAuth set up. Please use your Student ID or .edu email for now.');
 })();

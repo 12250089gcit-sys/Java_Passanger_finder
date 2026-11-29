@@ -30,7 +30,7 @@
     $('#na').textContent = data.active.length; $('#nh').textContent = data.history.length;
     const list = data[tab];
     $('#list').innerHTML = list.length ? list.map(tab === 'active' ? card : past).join('')
-      : `<div class="empty">${tab === 'active' ? 'No active requests. Tap New Ride to post one.' : 'Nothing in your history yet.'}</div>`;
+      : `<div class="emptyState"><span class="emptyIcon">${icon(tab === 'active' ? 'doc' : 'clock')}</span><h3>${tab === 'active' ? 'No active rides' : 'No ride history yet'}</h3><p>${tab === 'active' ? 'Your upcoming ride groups will appear here. Post a ride to get started.' : 'Completed and cancelled rides will appear here.'}</p>${tab === 'active' ? `<a class="emptyAction" href="post.html">Post a ride ${icon('arrow')}</a>` : ''}</div>`;
   }
   async function load() { try { data = await api('/requests'); render(); } catch (e) { toast(e.message); } }
 

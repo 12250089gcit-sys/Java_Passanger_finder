@@ -65,7 +65,13 @@ const Auth = {
 const Session = { user: null };
 
 async function api(path, opts = {}) {
-  return DemoApi.request(path, opts);
+  const headers = new Headers(opts.headers || {});
+  if (opts.body && !headers.has('Content-Type')) headers.set('Content-Type', 'application/json');
+  if (Auth.token) headers.set('Authorization', `Bearer ${Auth.token}`);
+  const response = await fetch('/api' + path, { ...opts, headers });
+  const data = await response.json().catch(() => ({}));
+  if (!response.ok) throw new Error(data.error || `Request failed (${response.status})`);
+  return data;
 }
 
 /* ---------- toast + sheet ---------- */
@@ -115,13 +121,13 @@ async function initShell(page, { auth = true } = {}) {
   const app = $('.app');
   app.insertAdjacentHTML('afterbegin', `<header>
     <a class="logo h" href="${auth ? 'rides.html' : 'login.html'}" aria-label="Taxi Passenger Finder home">TF</a>
-    <div class="t"><h1 class="h">Taxi Passenger Finder</h1><p>Browser demo · saved on this device</p></div>
+    <div class="t"><h1 class="h">Taxi Passenger Finder</h1><p>Connected to Java backend</p></div>
     ${auth ? `<button type="button" class="ib" id="bell" aria-label="Notifications"><span data-i="bell"></span><span class="bd hide" id="bd">0</span></button>
     <a class="ib p" href="profile.html" aria-label="Profile" data-i="user"></a>` : ''}</header>`);
   app.insertAdjacentHTML('beforeend', '<div class="sheet hide" id="sheet"><div id="sheetBody"></div></div><div class="toast" id="toast" role="status"></div>');
   if (auth) {
     if (!Auth.token) { location.replace('login.html'); return null; }
-    try { Session.user = (await api('/me')).user; } catch (e) { toast(e.message); paint(); return null; }
+    try { Session.user = (await api('/me')).user; } catch (e) { Auth.clear(); location.replace('login.html'); return null; }
     app.insertAdjacentHTML('beforeend', `<nav>${NAV.map(([p, i, label]) => `<a href="${p}.html" class="${p === page ? 'on' : ''}"><span data-i="${i}"></span>${label}</a>`).join('')}</nav>`);
     loadNotes(); setInterval(loadNotes, 8000);
   }

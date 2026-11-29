@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1f1f1f">
+<title>Password help - Taxi Passenger Finder</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/styles.css">
+</head>
+<body data-page="forgot">
+<div class="app">
+<main>
+  <div class="ctr hero">
+    <div class="logobig"><div data-i="lock"></div></div>
+    <p class="eyebrow">ACCOUNT ACCESS</p>
+    <h2 class="h">Password help</h2>
+    <p class="small mut" style="margin-top:8px">We’ll help you get back to your account.</p>
+  </div>
+  <section class="card recovery-card" aria-labelledby="recovery-title">
+    <h3 id="recovery-title">Reset your password</h3>
+    <p class="recovery-copy">Enter your student ID or account email. We’ll send a one-time reset code to your recovery email.</p>
+    <p class="recovery-help">If email sending isn’t configured yet, the local test code appears in the Java server console. Codes expire in 10 minutes.</p>
+    <form id="requestResetForm" novalidate>
+      <label class="l" for="resetContact">Student ID or email</label>
+      <div class="field"><span data-i="id"></span><input id="resetContact" autocomplete="username" placeholder="student@university.edu" required></div>
+      <p class="err hide" id="requestError" role="alert"></p>
+      <button class="btn" id="requestCode" type="submit" style="margin-top:16px">Get reset code</button>
+    </form>
+
+    <form id="completeResetForm" class="hide" novalidate>
+      <p class="recovery-copy" id="codeInstructions"></p>
+      <label class="l" for="resetCode">6-digit reset code</label>
+      <div class="field"><span data-i="key"></span><input id="resetCode" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="000000" required></div>
+      <label class="l" for="newPassword">New password</label>
+      <div class="field"><span data-i="lock"></span><input id="newPassword" type="password" autocomplete="new-password" minlength="6" placeholder="At least 6 characters" required></div>
+      <label class="l" for="confirmPassword">Confirm new password</label>
+      <div class="field"><span data-i="lock"></span><input id="confirmPassword" type="password" autocomplete="new-password" minlength="6" placeholder="Enter it again" required></div>
+      <p class="err hide" id="completeError" role="alert"></p>
+      <button class="btn" id="resetPassword" type="submit" style="margin-top:16px">Verify code &amp; continue</button>
+      <button class="link recovery-back" id="requestAnotherCode" type="button">Request another code</button>
+    </form>
+
+  </section>
+</main>
+</div>
+<script src="js/common.js"></script>
+<script src="js/forgot.js"></script>
+</body>
+</html>

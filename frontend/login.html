@@ -23,18 +23,20 @@
   <div class="field"><span data-i="lock"></span><input id="pw" type="password" autocomplete="current-password" placeholder="••••••••"><button type="button" class="eye" aria-label="Show password" data-i="eye"></button></div>
   <div class="row">
     <span style="display:flex;align-items:center;gap:8px"><button type="button" class="sw" id="remember" role="switch" aria-checked="false" aria-label="Remember me"></button><span class="small">Remember me</span></span>
-    <button type="button" class="link" id="forgot" style="text-decoration:none">Forgot?</button>
+    <a class="link small" href="forgot.html" style="text-decoration:none">Forgot password?</a>
   </div>
   <p class="err hide" id="err" role="alert"></p>
   <button class="btn" type="submit" style="margin-top:14px">Sign in <span data-i="arrow"></span></button>
-  <div class="or">OR CONNECT WITH</div>
-  <button type="button" class="sso" id="gmail"><i data-i="mail"></i><span>Gmail</span><span data-i="chev" class="chev"></span></button>
+  <div class="or">OR</div>
+  <a class="sso google" href="https://accounts.google.com/">
+    <span class="googleMark" aria-hidden="true"><img src="https://developers.google.com/static/identity/images/g-logo.png" alt="" width="20" height="20"></span>
+    <span>Continue with Google</span>
+  </a>
 </form>
 <p class="ctr small">New student? <a class="link" href="register.html">Create an account</a></p>
-<p class="ctr small mut" style="margin-top:14px">Demo only — do not enter a real password. Data stays in this browser.</p>
+<p class="ctr small mut" style="margin-top:14px">Prototype only — do not use a real password. Demo data is saved on this computer.</p>
 </main>
 </div>
-<script src="js/demo-api.js"></script>
 <script src="js/common.js"></script>
 <script src="js/login.js"></script>
 </body>

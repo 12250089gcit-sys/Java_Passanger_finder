@@ -11,25 +11,27 @@
 <body data-page="rides">
 <div class="app">
 <main>
+<div class="pageintro"><div><p class="eyebrow">CAMPUS TRAVEL</p><h2>Find a ride</h2><p>Browse departures and join a group that fits your plans.</p></div></div>
 <div class="card routecard">
-  <span class="tile" data-i="pin"></span>
-  <select id="from" aria-label="Pickup"></select>
+  <div class="routeField">
+    <span class="tile" data-i="pin"></span>
+    <span class="routeFieldCopy"><span class="routeLabel">PICKUP</span><select id="from" aria-label="Pickup"></select></span>
+  </div>
   <button type="button" class="swap" id="swap" aria-label="Swap pickup and destination" data-i="swap"></button>
-  <select id="to" aria-label="Destination"></select>
-  <label class="datepill"><span data-i="clock"></span><span id="dlabel">Today</span><input type="date" id="date" aria-label="Travel date"></label>
+  <div class="routeField">
+    <span class="tile destinationTile" data-i="pin"></span>
+    <span class="routeFieldCopy"><span class="routeLabel">DESTINATION</span><select id="to" aria-label="Destination"></select></span>
+  </div>
+  <label class="datepill"><span class="dateIcon" data-i="clock"></span><span class="dateCopy"><span class="routeLabel">TRAVEL DATE</span><strong id="dlabel">Today</strong></span><span class="dateChevron" data-i="chev"></span><input type="date" id="date" aria-label="Travel date"></label>
 </div>
 <div class="chips">
-  <button type="button" class="chip" data-type="taxi"><span data-i="car"></span>Taxi Ready</button>
-  <button type="button" class="chip" data-type="looking"><span data-i="people"></span>Looking</button>
   <select id="sort" aria-label="Sort results"><option value="time">Sort: Time</option><option value="dest">Sort: Destination</option><option value="match">Sort: Closest match</option></select>
 </div>
 <div id="banner"></div>
-<div class="sec"><span id="count">Available departures</span><span class="live"><i class="dot"></i> Local demo</span></div>
+<div class="sec"><span id="count">Available departures</span><span class="live"><i class="dot"></i> Live</span></div>
 <div id="list"></div>
-<div class="alertbar"><span class="tile" data-i="target"></span><span class="t">Auto-alert when another taxi fills</span><button type="button" class="sw" id="auto" role="switch" aria-checked="true" aria-label="Auto-alert when another taxi fills"></button></div>
 </main>
 </div>
-<script src="js/demo-api.js"></script>
 <script src="js/common.js"></script>
 <script src="js/rides.js"></script>
 </body>

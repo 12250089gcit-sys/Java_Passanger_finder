@@ -11,6 +11,7 @@
     setSw($('#alerts'), me.alerts);
     $('#coptag').textContent = COP[me.coPassenger][0]; $('#copsub').textContent = COP[me.coPassenger][1];
     $('#inst').textContent = me.institution;
+    $('#recoveryEmailLabel').textContent = me.email || 'Add an email for password resets';
   }
   async function save(prefs) {
     try { me = (await api('/me/preferences', { method: 'PUT', body: JSON.stringify(prefs) })).user; fill(); }
@@ -41,7 +42,20 @@
 
   $('#verify').onclick = () => sheet(`<h3 class="h">Student details</h3>
     <div class="mem"><b>${esc(me.contact)}</b><small>${esc(me.institution)}</small></div>
-    <p class="hint" style="margin:10px 0">This browser demo does not verify student identities. Do not use real account credentials.</p>${closeBtn}`);
+    <p class="hint" style="margin:10px 0">This prototype does not verify student identities. Do not use real account credentials.</p>${closeBtn}`);
+
+  $('#recoveryEmail').onclick = () => {
+    sheet(`<h3 class="h">Recovery email</h3><p class="hint">We’ll send password reset codes to this address.</p>
+      <label class="l" for="recoveryAddress">Email address</label><div class="field"><span data-i="mail"></span><input id="recoveryAddress" type="email" autocomplete="email" value="${esc(me.email || '')}" placeholder="you@example.com"></div>
+      <label class="l" for="recoveryPassword">Current password</label><div class="field"><span data-i="lock"></span><input id="recoveryPassword" type="password" autocomplete="current-password"></div>
+      <p class="err hide" id="emailError" role="alert"></p><button type="button" class="btn" id="saveRecoveryEmail" style="margin-top:14px">Save recovery email</button>`);
+    $('#saveRecoveryEmail').onclick = async () => {
+      try {
+        me = (await api('/me/email', { method: 'PUT', body: JSON.stringify({ email: $('#recoveryAddress').value, password: $('#recoveryPassword').value }) })).user;
+        fill(); closeSheet(); toast('Recovery email saved');
+      } catch (e) { $('#emailError').textContent = e.message; $('#emailError').classList.remove('hide'); }
+    };
+  };
 
   $('#edit').onclick = () => $('#file').click();
   $('#file').onchange = async e => {

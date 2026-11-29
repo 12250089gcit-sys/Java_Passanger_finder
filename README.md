@@ -1,6 +1,6 @@
 # Taxi Passenger Finder — DSA Core (Java 21)
 
-A UI-free, API-ready semester-project implementation for the Taxi Passenger Finder proposal. It runs fully in memory: there is **no database, file persistence, or network/API layer**. All records disappear when the process exits.
+A Java 21 semester project for the Taxi Passenger Finder proposal. The console DSA demonstration runs in memory; the frontend HTTP API saves its account and ride data locally in `data/taxi-finder.json` between runs. This prototype does not use a database.
 
 ## Requirements implemented
 
@@ -38,6 +38,29 @@ javac -d out (Get-ChildItem -Recurse src/main/java -Filter *.java).FullName
 java -cp out com.taxifinder.Main
 ```
 
+### Run the frontend with the Java API
+
+From the project root, start the HTTP server (Maven downloads the Gson JSON library on first run):
+
+```bash
+mvn compile
+mvn exec:java -Dexec.mainClass="com.taxifinder.ApiServer"
+```
+
+Then open [http://localhost:8080](http://localhost:8080). The frontend calls the Java API for registration, login, ride groups, requests, preferences, profile photos, and notifications. The API saves its state locally so rides remain available after refreshes and server restarts. Password recovery sends a one-time code through Resend when `RESEND_API_KEY` and `RESEND_FROM` are configured; codes expire after 10 minutes, allow five attempts, and create a fresh sign-in session before opening the rides dashboard. Without email settings, local development prints the code in the Java server console. This is a classroom prototype; do not use real passwords or personal information.
+
+To enable email delivery, create a Resend API key and verify the sender domain you want to use. In the same PowerShell window where you start the Java API, set:
+
+```powershell
+$env:RESEND_API_KEY = "re_your_send_only_key"
+$env:RESEND_FROM = "Taxi Passenger Finder <reset@your-verified-domain.com>"
+mvn exec:java -Dexec.mainClass="com.taxifinder.ApiServer"
+```
+
+Keep the key private and out of source files. Accounts can use their login email as the recovery address, or add a separate recovery email from Profile. The app sends the recipient address and reset code to Resend to deliver the message.
+
+The frontend and API use these routes: `GET /api/locations`, `POST /api/register`, `POST /api/login`, `POST /api/forgot-password`, `POST /api/reset-password`, `GET /api/me`, `POST /api/logout`, `GET/POST /api/groups`, `GET /api/groups/{id}`, `POST /api/groups/{id}/join`, `GET /api/requests`, `PUT/DELETE /api/requests/{id}`, `PUT /api/me/preferences`, `PUT /api/me/email`, `POST /api/me/password`, `POST /api/me/photo`, and the notification routes under `/api/notifications`.
+
 On Windows, if PowerShell does not accept the array form in your environment, compile from the project root with your IDE (VS Code/IntelliJ) by running `com.taxifinder.Main`.
 
 ## Package map
@@ -67,9 +90,9 @@ The score is intentionally simple and explainable for a DSA presentation:
 
 This is a classroom matching model, not a routing/navigation system. “Nearby” locations are not inferred because graph/map matching is out of scope.
 
-## Architecture for later integration
+## Architecture notes
 
-A future REST controller or UI should call the `service` classes rather than directly manipulating DSA structures. Repositories are in-memory now; later, repository interfaces/implementations can be introduced for a database without changing the matching algorithm or UI contracts.
+`ApiServer` exposes the routes used by the frontend and saves API records in a local JSON file. The original `service` and `repository` classes continue to power the console DSA demonstration; connecting those classes directly to the API is a follow-up refactor. The API is still a classroom prototype, not a hosted multi-user database.
 
 ## Complexity highlights
 
@@ -85,5 +108,5 @@ A future REST controller or UI should call the `service` classes rather than dir
 
 ## Notes
 
-- This project intentionally has no persistence. Restarting the program resets all sample data.
-- Authentication/password handling, real notifications, payments, GPS, real taxi booking, and graph-based routes are not implemented because the request is focused on DSA core functionality.
+- The console DSA demo has no persistence; the frontend API stores its records in `data/taxi-finder.json`.
+- Production-grade authentication, real-time notifications, payments, GPS, real taxi booking, and graph-based routes are not implemented because the project is focused on DSA core functionality. Password reset email can be enabled with the Resend settings above.

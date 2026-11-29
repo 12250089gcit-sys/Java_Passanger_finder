@@ -11,14 +11,10 @@
 <body data-page="post">
 <div class="app">
 <main>
-<div class="mm"><div><h2 class="h">Post a ride</h2><small class="mut">Share campus taxi</small></div><span class="pill"><i class="dot" style="color:var(--or)"></i>Demo pool</span></div>
-<div class="chips" id="corr">
-  <button type="button" class="chip on" data-c="0"><span data-i="swap"></span>Campus ⇄ Town</button>
-  <button type="button" class="chip" data-c="1"><span data-i="swap"></span>Town ⇄ Campus</button>
-</div>
+<div class="pageintro"><div><p class="eyebrow">PLAN A JOURNEY</p><h2>Post a ride</h2><p>Share your route with other students travelling the same way.</p></div><span class="pill"><i class="dot"></i>Campus rides</span></div>
 <div class="seg" id="mode">
-  <button type="button" class="on" data-type="looking">🙋 Need Ride</button>
-  <button type="button" data-type="taxi">🚕 Have Taxi</button>
+  <button type="button" class="on" data-type="looking">Need a ride</button>
+  <button type="button" data-type="taxi">Offer taxi seats</button>
 </div>
 <div class="card">
   <div class="field" style="margin-bottom:8px"><span class="pin" data-i="pin"></span><input id="pickup" list="locs" autocomplete="off" placeholder="Pickup location" aria-label="Pickup location"><button type="button" class="tgt" id="pick" aria-label="Show all pickup places" data-i="target"></button></div>
@@ -34,10 +30,9 @@
 </div>
 <p class="hint" id="hint"></p>
 <p class="err hide" id="err" role="alert" style="margin:-6px 4px 10px"></p>
-<button class="btn" id="submit" type="button">Post request <span data-i="arrow"></span></button>
+<button class="btn" id="submit" type="button"><span id="submitText">Post ride</span> <span data-i="arrow"></span></button>
 </main>
 </div>
-<script src="js/demo-api.js"></script>
 <script src="js/common.js"></script>
 <script src="js/post.js"></script>
 </body>
