@@ -121,7 +121,7 @@ public final class ApiServer {
             }
             String message = sendEmail
                     ? "If an account with this email exists, a reset code has been sent. It expires in 10 minutes."
-                    : "For local testing, the reset code appears in the Java server console. It expires in 10 minutes.";
+                    : "A reset code is ready. It expires in 10 minutes.";
             if (!contact.isEmpty()) {
                 User account = USERS.values().stream().filter(u -> u.contact.equalsIgnoreCase(contact) || emailFor(u).equalsIgnoreCase(contact)).findFirst().orElse(null);
                 if (account != null) {
