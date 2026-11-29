@@ -7,6 +7,7 @@ import com.sun.net.httpserver.HttpExchange;
 import com.sun.net.httpserver.HttpServer;
 
 import java.io.IOException;
+import java.net.InetAddress;
 import java.net.InetSocketAddress;
 import java.net.URI;
 import java.net.URLDecoder;
@@ -14,6 +15,7 @@ import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
 import java.security.MessageDigest;
+import java.security.GeneralSecurityException;
 import java.security.SecureRandom;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
@@ -27,6 +29,8 @@ import java.time.LocalTime;
 import java.time.format.DateTimeParseException;
 import java.util.*;
 import java.util.concurrent.Executors;
+import javax.crypto.SecretKeyFactory;
+import javax.crypto.spec.PBEKeySpec;
 
 /** HTTP adapter for the browser frontend. API state is saved locally between runs. */
 public final class ApiServer {
@@ -37,6 +41,7 @@ public final class ApiServer {
     private static final Map<String, String> TOKENS = new HashMap<>();
     private static final Map<String, ResetChallenge> RESET_CHALLENGES = new HashMap<>();
     private static final SecureRandom RANDOM = new SecureRandom();
+    private static final int PASSWORD_HASH_ITERATIONS = 210_000;
     private static final HttpClient EMAIL_CLIENT = HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(8)).build();
     private static final Path FRONTEND = Path.of("frontend").toAbsolutePath().normalize();
     private static final Path DATA_FILE = Path.of("data", "taxi-finder.json").toAbsolutePath().normalize();
@@ -46,8 +51,10 @@ public final class ApiServer {
     private ApiServer() {}
 
     public static void main(String[] args) throws IOException {
-        int port = args.length > 0 ? Integer.parseInt(args[0]) : 8080;
-        HttpServer server = HttpServer.create(new InetSocketAddress(port), 0);
+        String configuredPort = System.getenv("PORT");
+        int port = configuredPort != null && !configuredPort.isBlank()
+                ? Integer.parseInt(configuredPort) : args.length > 0 ? Integer.parseInt(args[0]) : 8080;
+        HttpServer server = HttpServer.create(new InetSocketAddress(InetAddress.getByName("0.0.0.0"), port), 0);
         server.createContext("/api", ApiServer::handleApi);
         server.createContext("/", ApiServer::handleStatic);
         server.setExecutor(Executors.newCachedThreadPool());
@@ -92,14 +99,16 @@ public final class ApiServer {
             if (!recoveryEmail.isEmpty() && !isEmail(recoveryEmail)) throw bad("Enter a valid recovery email address.");
             if (USERS.values().stream().anyMatch(u -> u.contact.equalsIgnoreCase(contact))) throw bad("That student ID or email is already registered.");
             if (!recoveryEmail.isEmpty() && USERS.values().stream().anyMatch(u -> emailFor(u).equalsIgnoreCase(recoveryEmail))) throw bad("That recovery email is already linked to an account.");
-            User u = new User(); u.id = id("u"); u.name = name; u.contact = contact; u.email = recoveryEmail; u.password = password;
+            User u = new User(); u.id = id("u"); u.name = name; u.contact = contact; u.email = recoveryEmail; u.password = hashPassword(password);
             u.programme = str(b, "programme"); u.year = integer(b, "year", 0); u.gender = str(b, "gender");
             USERS.put(u.id, u); String token = token(u); return obj("token", token, "user", publicUser(u));
         }
         if (path.equals("login") && method.equals("POST")) {
             String contact = str(b, "contact").trim();
-            User u = USERS.values().stream().filter(v -> v.contact.equalsIgnoreCase(contact) && v.password.equals(str(b, "password"))).findFirst().orElse(null);
+            String password = str(b, "password");
+            User u = USERS.values().stream().filter(v -> v.contact.equalsIgnoreCase(contact) && passwordMatches(v.password, password)).findFirst().orElse(null);
             if (u == null) throw new ApiError(401, "Student ID/email or password is incorrect.");
+            if (!u.password.startsWith("pbkdf2$")) u.password = hashPassword(password);
             return obj("token", token(u), "user", publicUser(u));
         }
         if (path.equals("logout") && method.equals("POST")) { TOKENS.remove(bearer(x)); return obj("ok", true); }
@@ -144,7 +153,7 @@ public final class ApiServer {
             }
             String password = str(b, "password");
             if (password.length() < 6) throw bad("New password must be at least 6 characters.");
-            account.password = password;
+            account.password = hashPassword(password);
             RESET_CHALLENGES.remove(key);
             TOKENS.entrySet().removeIf(entry -> entry.getValue().equals(account.id));
             return obj("ok", true, "token", token(account), "user", publicUser(account));
@@ -161,15 +170,15 @@ public final class ApiServer {
         if (path.equals("me/email") && method.equals("PUT")) {
             String email = str(b, "email").trim();
             if (!isEmail(email)) throw bad("Enter a valid recovery email address.");
-            if (!user.password.equals(str(b, "password"))) throw bad("Current password is incorrect.");
+            if (!passwordMatches(user.password, str(b, "password"))) throw bad("Current password is incorrect.");
             if (USERS.values().stream().anyMatch(u -> !u.id.equals(user.id) && emailFor(u).equalsIgnoreCase(email))) throw bad("That recovery email is already linked to another account.");
             user.email = email;
             return obj("user", publicUser(user));
         }
         if (path.equals("me/password") && method.equals("POST")) {
-            if (!user.password.equals(str(b, "current"))) throw bad("Current password is incorrect.");
+            if (!passwordMatches(user.password, str(b, "current"))) throw bad("Current password is incorrect.");
             if (str(b, "next").length() < 6) throw bad("New password must be at least 6 characters.");
-            user.password = str(b, "next"); return obj("ok", true);
+            user.password = hashPassword(str(b, "next")); return obj("ok", true);
         }
         if (path.equals("me/photo") && method.equals("POST")) { user.photo = str(b, "photo"); return obj("user", publicUser(user)); }
         if (path.equals("notifications") && method.equals("GET")) return obj("notifications", JSON.toJsonTree(user.notifications));
@@ -219,6 +228,44 @@ public final class ApiServer {
             case "college", "royal campus hub", "main gate" -> "College";
             default -> location;
         };
+    }
+
+    private static String hashPassword(String password) {
+        byte[] salt = new byte[16];
+        RANDOM.nextBytes(salt);
+        byte[] hash = derivePasswordHash(password, salt, PASSWORD_HASH_ITERATIONS);
+        return "pbkdf2$" + PASSWORD_HASH_ITERATIONS + "$" + Base64.getEncoder().encodeToString(salt)
+                + "$" + Base64.getEncoder().encodeToString(hash);
+    }
+
+    private static boolean passwordMatches(String stored, String candidate) {
+        if (stored == null) return false;
+        if (!stored.startsWith("pbkdf2$")) {
+            return MessageDigest.isEqual(stored.getBytes(StandardCharsets.UTF_8), candidate.getBytes(StandardCharsets.UTF_8));
+        }
+        try {
+            String[] parts = stored.split("\\$", -1);
+            if (parts.length != 4) return false;
+            int iterations = Integer.parseInt(parts[1]);
+            byte[] salt = Base64.getDecoder().decode(parts[2]);
+            byte[] expected = Base64.getDecoder().decode(parts[3]);
+            if (iterations < 1 || salt.length < 8 || expected.length != 32) return false;
+            byte[] actual = derivePasswordHash(candidate, salt, iterations);
+            return MessageDigest.isEqual(expected, actual);
+        } catch (IllegalArgumentException e) {
+            return false;
+        }
+    }
+
+    private static byte[] derivePasswordHash(String password, byte[] salt, int iterations) {
+        PBEKeySpec spec = new PBEKeySpec(password.toCharArray(), salt, iterations, 256);
+        try {
+            return SecretKeyFactory.getInstance("PBKDF2WithHmacSHA256").generateSecret(spec).getEncoded();
+        } catch (GeneralSecurityException e) {
+            throw new IllegalStateException("Password hashing is unavailable.", e);
+        } finally {
+            spec.clearPassword();
+        }
     }
 
     private static void saveState() {
